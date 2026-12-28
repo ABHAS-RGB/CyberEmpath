@@ -1,0 +1,160 @@
+import hmac
+import re
+import secrets
+import time
+from datetime import timedelta
+from getpass import getpass
+
+from flask import Flask, Response, render_template, request, session, redirect, url_for, abort
+import storage
+from scoring import DATASET_TYPES, DOMAINS, ITEM_COLUMNS, MAX_FILE_BYTES, SCENARIOS, analyse, demo_csv, make_csv, sha256
+
+app = Flask(__name__)
+storage.initialize()
+app.config.update(SECRET_KEY=storage.get('secret'), MAX_CONTENT_LENGTH=MAX_FILE_BYTES+64*1024,
+                  SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Strict',
+                  PERMANENT_SESSION_LIFETIME=timedelta(minutes=30))
+# Local single-user prototype: do not expose over a network.
+failed = []
+
+@app.before_request
+def protect():
+    if request.endpoint not in ('home','login','static') and not session.get('researcher'):
+        return redirect(url_for('login'))
+    if request.method == 'POST':
+        token = session.get('csrf','')
+        if not token or not hmac.compare_digest(token, request.form.get('csrf','')):
+            abort(400, 'Invalid form token. Refresh the page and retry.')
+
+@app.context_processor
+def csrf_context():
+    if 'csrf' not in session:
+        session['csrf'] = secrets.token_hex(32)
+    return {'csrf':session['csrf']}
+
+@app.after_request
+def headers(response):
+    response.headers['Cache-Control']='no-store'
+    response.headers['X-Content-Type-Options']='nosniff'
+    response.headers['X-Frame-Options']='DENY'
+    response.headers['Referrer-Policy']='no-referrer'
+    return response
+
+@app.route('/login', methods=['GET','POST'])
+def login():
+    if session.get('researcher'):
+        return redirect(url_for('index'))
+    error=None
+    if request.method=='POST':
+        now=time.monotonic()
+        failed[:]=[t for t in failed if now-t<300]
+        if len(failed)>=5:
+            return render_template('login.html',error='Too many attempts. Try again in five minutes.'),429
+        if storage.check(request.form.get('password','')):
+            failed.clear()
+            session.clear()
+            session['researcher']=True
+            session.permanent=True
+            return redirect(url_for('index'))
+        failed.append(now)
+        error='Incorrect password.'
+    return render_template('login.html',error=error)
+
+@app.post('/logout')
+def logout():
+    session.clear()
+    return redirect(url_for('home'))
+
+def uploaded_csv():
+    upload=request.files.get('dataset')
+    if not upload or not upload.filename.lower().endswith('.csv'):
+        raise ValueError('Choose a .csv file.')
+    raw=upload.stream.read(MAX_FILE_BYTES+1)
+    if len(raw)>MAX_FILE_BYTES:
+        raise ValueError('Choose a CSV file of 2 MB or less.')
+    return raw, upload.filename.replace('\\','/').rsplit('/',1)[-1]
+
+def current():
+    return storage.load(session.get('active')) or analyse(demo_csv(),'cyberempath-demo.csv',DATASET_TYPES[0])
+
+def dashboard(error=None, verification=None):
+    return render_template('dashboard.html',data=current(),error=error,verification=verification,
+        scenarios=SCENARIOS,domains=DOMAINS,dataset_types=DATASET_TYPES,history=storage.history(),active=session.get('active'))
+
+@app.get('/')
+def home():
+    return render_template('home.html',scenarios=SCENARIOS)
+
+@app.get('/researcher')
+def index():
+    return dashboard()
+
+@app.post('/demo')
+def demo():
+    session.pop('active',None)
+    return redirect(url_for('index'))
+
+@app.post('/import')
+def import_dataset():
+    try:
+        dataset_type=request.form.get('dataset_type')
+        if dataset_type not in DATASET_TYPES:
+            raise ValueError('Choose a dataset type before importing.')
+        raw,filename=uploaded_csv()
+        if filename.upper().startswith('CYBEREMPATH_SYNTHETIC') and dataset_type != DATASET_TYPES[0]:
+            raise ValueError('The supplied synthetic test dataset must be labelled Synthetic demo.')
+        data=analyse(raw,filename,dataset_type)
+        session['active']=storage.save(data)
+        return redirect(url_for('index'))
+    except ValueError as error:
+        return dashboard(error=str(error)),400
+
+@app.post('/dataset/<int:id>/load')
+def load_dataset(id):
+    if storage.load(id) is None: abort(404)
+    session['active']=id
+    return redirect(url_for('index'))
+
+@app.post('/dataset/<int:id>/delete')
+def delete_dataset(id):
+    storage.delete(id)
+    if session.get('active')==id: session.pop('active',None)
+    return redirect(url_for('index'))
+
+@app.post('/verify')
+def verify_dataset():
+    try:
+        reference=request.form.get('reference','').strip().lower()
+        if not re.fullmatch(r'[a-f0-9]{64}',reference): raise ValueError('Enter a 64-character SHA-256 hash.')
+        raw,filename=uploaded_csv()
+        digest=sha256(raw)
+        return dashboard(verification={'matched':hmac.compare_digest(digest,reference),'digest':digest,'filename':filename})
+    except ValueError as error:
+        return dashboard(error=str(error)),400
+
+@app.errorhandler(413)
+def file_too_large(_error):
+    return dashboard(error='Choose a CSV file of 2 MB or less.'),413
+
+@app.get('/download/template')
+def download_template():
+    return csv_attachment(make_csv([ITEM_COLUMNS]),'cyberempath-template.csv')
+
+@app.get('/download/demo')
+def download_demo():
+    return csv_attachment(demo_csv(),'cyberempath-demo.csv')
+
+def csv_attachment(content,filename):
+    return Response(content,mimetype='text/csv',headers={'Content-Disposition':f'attachment; filename="{filename}"'})
+
+if __name__=='__main__':
+    if not storage.get('password'):
+        print('First launch: create your researcher password (at least 12 characters).')
+        while True:
+            p=getpass('New password: ')
+            if p!=getpass('Confirm password: '):
+                print('Passwords do not match.'); continue
+            try:
+                storage.configure(p); break
+            except ValueError as e: print(e)
+    app.run(host='127.0.0.1',port=8501,debug=False)
