@@ -1,0 +1,19 @@
+<section class="card statistics" id="statistics">
+<h2>Statistical analysis</h2><p>Full active dataset · {{ data.count }} responses · {{ data.dataset_type }}. Demographic filters do not affect these statistics.</p>
+{% if data.statistics %}
+<p class="notice">Descriptive and exploratory only. Synthetic data cannot establish questionnaire validity. Alpha measures internal consistency, not validity; negative alpha is possible. Correlation does not imply causation.</p>
+{% macro number(v) %}{{ '%.3f'|format(v) if v is not none else 'N/A' }}{% endmacro %}
+<h3>Descriptive statistics and reliability</h3>
+<div class="table-scroll"><table><thead><tr><th>Domain</th><th>N</th><th>Items</th><th>Mean</th><th>Median</th><th>Sample SD</th><th>Cronbach α</th></tr></thead><tbody>{% for d in data.statistics.summary %}<tr><td>{{ d.domain }}</td><td>{{ d.n }}</td><td>{{ d['items'] }}</td><td>{{ number(d.mean) }}</td><td>{{ number(d.median) }}</td><td>{{ number(d.sd) }}</td><td>{{ number(d.alpha) }}</td></tr>{% endfor %}</tbody></table></div>
+<p>N/A indicates insufficient observations or zero variance where applicable.</p>
+<h3>Scenario–domain heatmap</h3><p>Mean rating on a fixed 1–7 scale. Darker teal indicates higher ratings.</p>
+{% set short=['PVS','VC','PS','OR','IR','EC'] %}
+<div class="table-scroll"><table class="heatmap"><thead><tr><th>Scenario</th>{% for label in short %}<th title="{{ domains[loop.index0][0] }}">{{ label }}</th>{% endfor %}</tr></thead><tbody>{% for name in scenarios %}{% set i=loop.index0 %}<tr><th>{{ name }}</th>{% for col in data.scenarios %}{% set v=col[i] %}<td style="background:rgba(20,133,119,{{ (v-1)/6*0.78+0.08 }});color:{{ '#fff' if v>=5.5 else '#102e36' }}">{{ '%.2f'|format(v) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<h3>Pearson correlation matrix</h3><p>Correlations between participant-level domain means. Teal = positive, orange = negative; N/A = undefined.</p>
+<div class="table-scroll"><table class="heatmap"><thead><tr><th>Domain</th>{% for label in short %}<th title="{{ domains[loop.index0][0] }}">{{ label }}</th>{% endfor %}</tr></thead><tbody>{% for row in data.statistics.correlation %}<tr><th>{{ short[loop.index0] }}</th>{% for v in row %}<td {% if v is not none %}style="background:rgba({{ '20,133,119' if v>=0 else '220,120,35' }},{{ v|abs*0.65+0.08 }})"{% endif %}>{{ number(v) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<p>{% for label in short %}{{ label }} = {{ domains[loop.index0][0] }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<h3>Response distribution</h3><p>All {{ data.count*42 }} item ratings combined; not independent observations.</p>
+{% for count in data.statistics.ratings %}<div class="stat-rating"><span>{{ loop.index }}</span><div class="track"><div class="bar" style="width:{{ count/(data.count*42)*100 }}%"></div></div><span>{{ count }} ({{ '%.1f'|format(count/(data.count*42)*100) }}%)</span></div>{% endfor %}
+<a class="button secondary" href="{{ url_for('download_statistics') }}">Export statistical results (CSV)</a>
+{% else %}<p class="notice">This saved analysis predates Version 5. Import its original CSV again to calculate item-level statistics.</p>{% endif %}
+</section>

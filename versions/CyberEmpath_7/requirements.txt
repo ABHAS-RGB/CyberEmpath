@@ -1,0 +1,8 @@
+Flask==3.1.1
+numpy>=1.26,<3
+scikit-learn>=1.5,<2
+threadpoolctl>=3.2,<4
+reportlab>=4.2,<5
+python-docx>=1.1,<2
+matplotlib>=3.8,<4
+pycountry>=24.6,<25
