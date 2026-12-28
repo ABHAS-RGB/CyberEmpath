@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CyberEmpath · Research dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  <script defer src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true">CE</span> CyberEmpath</a>
+    <nav aria-label="Dashboard sections">
+      <a href="{{ url_for('home') }}">← Website home</a>
+      <a href="#overview"><span aria-hidden="true">◈</span> Overview</a>
+      <a href="#comparison"><span aria-hidden="true">▥</span> Scenario analysis</a>
+      <a href="#demographics">▤ Demographic analytics</a>
+      <a href="#statistics">▥ Statistical analysis</a>
+      <a href="#ml">◈ Machine learning</a>
+      <a href="{{ url_for('inference_view') }}">▥ Hypothesis testing · V8</a>
+      <a href="#reports">▤ Research reports · V8</a>
+      <a href="#import"><span aria-hidden="true">↥</span> Import dataset</a>
+      <a href="#history">▤ Dataset history</a>
+      <a href="#integrity"><span aria-hidden="true">◇</span> Dataset integrity</a>
+    </nav>
+    <div class="local-label"><span></span> Local workspace</div>
+  </aside>
+
+  <main id="overview">
+    <header class="page-header">
+      <div><p class="context">CVPEJQ / Research workspace · V8.0</p><h1>Research dashboard</h1></div>
+      <div><form method="post" action="{{ url_for('demo') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button secondary">Load synthetic demo</button></form><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button secondary">Log out</button></form></div>
+    </header>
+
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    {% if data %}
+    <section class="dataset-banner" aria-label="Active dataset">
+      <div><p class="context">Active dataset</p><h2>{{ data.filename }}</h2><span class="badge">{{ data.dataset_type }}</span></div>
+      <dl class="metrics">
+        <div><dt>Responses</dt><dd>{{ data.count }}</dd></div>
+        <div><dt>Scenarios</dt><dd>{{ scenarios|length }}</dd></div>
+        <div><dt>Core items</dt><dd>42</dd></div>
+      </dl>
+    </section>
+    {% if data.dataset_type == 'Synthetic demo' %}<p class="notice">Synthetic responses for software testing only.</p>{% endif %}
+    <section class="analysis" aria-label="Results">
+      <div class="card chart-card" id="comparison">
+        <div class="section-head">
+          <div><h2>Scenario comparison</h2><p>Mean rating by scenario on the 1–7 scale</p></div>
+          <div class="select-wrap"><label for="domain">Domain</label><select id="domain">
+            {% for label, _ in domains %}<option value="{{ loop.index0 }}" {% if loop.index0 == 2 %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select></div>
+        </div>
+        <div class="axis" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+        <ol class="bars" aria-live="polite">
+          {% for scenario in scenarios %}
+          {% set value = data.scenarios[2][loop.index0] %}
+          <li><div class="bar-label"><span>{{ scenario }}</span><strong>{{ '%.2f'|format(value) }}</strong></div>
+          <div class="track" aria-hidden="true"><div class="bar" style="width: {{ (value - 1) / 6 * 100 }}%"></div></div></li>
+          {% endfor %}
+        </ol>
+        <script type="application/json" id="scenario-means">{{ data.scenarios|tojson }}</script>
+      </div>
+      <div class="card domain-card">
+        <h2>Domain scores</h2><p>Mean across all responses</p>
+        <dl class="domain-list">
+          {% for label, score in data.domains %}<div><dt>{{ label }}</dt><dd>{{ '%.2f'|format(score) }}</dd></div>{% endfor %}
+        </dl>
+        <button class="button secondary" type="button" id="download-scores">Export response scores</button>
+        <script type="application/json" id="scores-csv">{{ data.export|tojson }}</script>
+      </div>
+    </section>
+    <section class="card demographics" id="demographics">
+      <h2>Demographic analytics</h2><p>Descriptive comparisons only. Nationality is not a measure of cultural orientation.</p>
+      {% if data.suppressed %}<p class="notice">{{ data.suppressed }} responses omitted from demographic breakdowns because their nationality/age cell contains fewer than five records.</p>{% endif %}
+      <div class="demofilters"><div><label for="nat-filter">Nationality</label><select id="nat-filter"><option value="">All nationalities</option></select></div><div><label for="age-filter">Age group</label><select id="age-filter"><option value="">All age groups</option></select></div></div>
+      <p id="demo-count" aria-live="polite"></p>
+      <div class="demogrid"><div><h3>Nationality distribution</h3><div id="nat-chart"></div></div><div><h3>Age distribution</h3><div id="age-chart"></div></div></div>
+      <h3>Mean domain scores by nationality (1–7)</h3><div class="table-scroll"><table id="demo-table"><thead><tr><th>Nationality</th><th>N</th>{% for label, _ in domains %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody></tbody></table></div>
+      <script type="application/json" id="demo-data">{{ data.demographics|tojson }}</script>
+    </section>
+    {% include "statistics.html" %}
+    {% include "ml.html" %}
+    <section class="card" id="inference"><p class="context">VERSION 8.0 / INFERENTIAL STATISTICS</p><h2>Hypothesis testing</h2><p>Run two-sided exploratory group comparisons and correlation significance tests using the exact original CSV. {% if inference %}A saved analysis is available for this dataset.{% endif %}</p><a class="button primary" href="{{ url_for('inference_view') }}">Open hypothesis testing studio</a></section>
+    {% include "reports.html" %}
+    {% else %}
+    <section class="card empty-state" id="comparison"><h2>Scenario comparison</h2><p>Import a dataset or load the synthetic demo to view comparisons and domain scores.</p></section>
+    {% endif %}
+
+    <section class="card" id="history" style="margin-bottom:20px">
+      <h2>Dataset history</h2><p>Saved analysis snapshots on this computer. Original CSV files are not stored. Keep original research files separately in approved secure storage.</p>
+      <div class="table-scroll"><table><thead><tr><th>Dataset</th><th>Type</th><th>Responses</th><th>Saved (UTC)</th><th>Actions</th></tr></thead><tbody>
+      {% for item in history %}<tr><td>{{ item.filename }} {% if item.id==active %}(active){% endif %}</td><td>{{ item.dataset_type }}</td><td>{{ item.count }}</td><td>{{ item.created }}</td><td><form method="post" action="{{ url_for('load_dataset',id=item.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button secondary">Open</button></form><form method="post" action="{{ url_for('delete_dataset',id=item.id) }}" onsubmit="return confirm('Delete this saved analysis?')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button secondary">Delete</button></form></td></tr>{% else %}<tr><td colspan="5">No saved imports yet.</td></tr>{% endfor %}
+      </tbody></table></div></section>
+    <div class="workspace-tools">
+      <section class="card" id="import">
+        <h2>Import dataset</h2><p>Upload a supported Google Forms CSV or Q01–Q42 template with one complete response per row. Files must be 2 MB or less.</p>
+        <form action="{{ url_for('import_dataset') }}" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <label for="dataset_type">Dataset type</label>
+          <select id="dataset_type" name="dataset_type" required><option value="">Select a type</option>
+            {% for label in dataset_types %}<option>{{ label }}</option>{% endfor %}
+          </select>
+          <label for="upload">CSV file</label><input type="file" id="upload" name="dataset" accept=".csv,text/csv" required>
+          <button class="button primary" type="submit">Analyse dataset</button>
+        </form>
+        <div class="download-links"><a href="{{ url_for('download_template') }}">CSV template</a><a href="{{ url_for('download_demo') }}">Synthetic CSV</a></div>
+      </section>
+      <section class="card" id="integrity">
+        <h2>Dataset integrity</h2><p>Compare a file’s SHA-256 hash with a saved reference.</p>
+        {% if data %}
+        <p class="hash-caption">Active dataset SHA-256</p><code class="hash">{{ data.sha256 }}</code>
+        {% endif %}
+        {% if verification %}
+        <div class="notice {{ 'success' if verification.matched else 'error' }}" role="status">
+          <strong>{{ 'Hash matches' if verification.matched else 'Hash differs' }}</strong> · {{ verification.filename }}
+          <code class="hash">{{ verification.digest }}</code>
+        </div>
+        {% endif %}
+        <form action="{{ url_for('verify_dataset') }}#integrity" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <label for="reference">Reference SHA-256</label>
+          <input type="text" id="reference" name="reference" required maxlength="64" pattern="[A-Fa-f0-9]{64}" value="{{ data.sha256 if data else '' }}" spellcheck="false">
+          <label for="verify-file">CSV file to verify</label><input type="file" id="verify-file" name="dataset" accept=".csv,text/csv" required>
+          <button class="button secondary" type="submit">Verify file</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
