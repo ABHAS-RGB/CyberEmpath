@@ -1,0 +1,100 @@
+CYBEREMPATH V8.0 — CLOUD EDITION / DEPLOYMENT GUIDE
+================================================
+This package adapts the original V8 Flask code. It contains the real scoring, descriptive,
+ML, inference and report engines. No precomputed dashboard. Keep the original Windows
+V8 and its private_data folder as your offline backup. This cloud database starts empty;
+old local snapshots/passwords are NOT automatically migrated. Reimport synthetic CSVs.
+
+1. GitHub (private): extract CyberEmpath_Cloud.zip. Upload the CONTENTS of the
+   CyberEmpath_Cloud folder, including static/, templates/, .gitignore, .python-version,
+   render.yaml and all source/test files, into your empty CyberEmpath-Cloud repository.
+   Never upload private_data, real CSVs, .env, secrets, database files or report exports.
+   GitHub browser upload: Add file > Upload files (or the empty repo upload link),
+   drag the files and folders, commit changes. Ensure app.py is at repo root.
+   Optional Git CLI inside the extracted folder:
+     git init
+     git add .
+     git commit -m "CyberEmpath V8 cloud edition"
+     git branch -M main
+     git remote add origin https://github.com/7sakshidubey-max/CyberEmpath-Cloud.git
+     git push -u origin main
+   Check git status before committing; do not copy your old private_data here.
+
+2. Render: New > Web Service; connect GitHub and select CyberEmpath-Cloud.
+   Use Python 3 / Singapore if available / Free instance / main branch.
+   Root directory blank (if app.py is at root). Do not add a disk or paid resources.
+   Build command: pip install -r requirements-cloud.txt
+   Start command: gunicorn -c gunicorn.conf.py app:app
+   Health check path: /health
+   .python-version selects Python 3.13.5; PYTHON_VERSION can override it.
+   Alternatively use the included render.yaml as a Blueprint, but do not create both.
+   Confirm pricing shows $0 before creating a service.
+
+3. Environment variables (Render Environment section, never GitHub or chat):
+   CYBEREMPATH_CLOUD = 1
+   ALLOW_RESEARCH_DATA = 0
+   DATABASE_URL = paste the NEW Neon pooled PostgreSQL URI after password rotation.
+     Keep the URI's SSL and channel binding parameters. The driver verifies the
+     server certificate using certifi and disables prepared statements for pooling.
+   SECRET_KEY = generate a new random 64-character hex value; on Windows:
+     python -c "import secrets; print(secrets.token_hex(32))"
+   RESEARCHER_PASSWORD = a unique strong random password (16–256 characters).
+     Save it in your password manager. Do not use the Neon password.
+   If needed set PYTHON_VERSION = 3.13.5.
+   No .env is needed. Cloud app startup fails rather than silently using SQLite.
+   Rotate both researcher password and secret key if either is exposed.
+
+4. Deploy. Inspect build/start logs (hide credentials). Tables are created automatically
+   in the default database schema. Public home has the existing Google Form link.
+   Open the assigned HTTPS URL. /health is a non-sensitive liveness endpoint, not a DB test.
+   Login to /researcher with RESEARCHER_PASSWORD. Cloud sessions use secure cookies,
+   CSRF tokens, 30-minute sliding expiry, and a shared five-attempt/five-minute login limit.
+   Global throttling can temporarily lock out the legitimate researcher; single-user only.
+   Do not distribute the researcher password to participants.
+
+5. Acceptance testing, using ONLY CyberEmpath_SYNTHETIC_140.csv:
+   - Unauthenticated browser: home and participation link work; /researcher and /inference
+     redirect to login. In a private window check report and CSV routes are also protected.
+   - Login; import fixture as Synthetic demo. Expect 140 responses and 5,880 item ratings.
+   - ML: expected k=2, silhouette about 0.420; PCA PC1+PC2 about 80.3%; Isolation Forest
+     approximately 29 flags with tested library versions. Allow tiny numeric differences.
+   - Inference: upload the exact same CSV; Pearson yields 15 rows; Welch EC American/Indian
+     yields t~0.5448, p~0.5891. ANOVA requires 3–6 selected groups. Try all seven methods.
+   - Download inference CSV before running another test; the latest run replaces saved results.
+   - Generate PDF and DOCX with latest V8 results checked. Open and inspect both.
+   - Verify original SHA-256; altered CSV must fail inference fingerprint verification.
+   - Try importing bundled synthetic fixture as Main study: must reject.
+   - Redeploy/restart; login again; dataset history and latest saved inference must survive.
+   - Monitor Render logs and RAM; check for worker timeout, OOM or slow responses.
+   - Test Google Form consent, availability, and collection separately; don't submit fake
+     research responses. Keep genuine participant files in your local approved workspace.
+
+6. Testing commands: in the extracted folder on Windows, install dependencies:
+     python -m pip install -r requirements-cloud.txt
+     python -m unittest -v test_cloud test_v7 test_v8
+   Do not set cloud environment variables for the local regression suite. It uses temp SQLite.
+   Optional real Neon storage test (isolated random schema; no real rows):
+     python test_neon.py
+   Paste the fresh connection URI into the hidden prompt; test removes its temporary schema.
+   If a failure prevents cleanup, delete only the ce_test_<random> schema, not public tables.
+
+PRIVACY AND LIMITATIONS
+- Public users visit the homepage and Google Form; research access remains one administrator.
+- ALLOW_RESEARCH_DATA=0 blocks Pilot/Main study imports. Classification is self-declared;
+  never label actual responses synthetic. A hash detects known fixtures, not arbitrary fraud.
+- For files other than known synthetic fixtures, cloud storage removes individual score
+  exports and PCA points, replaces filenames, and combines/suppresses nationality/age cells.
+  Aggregate snapshots can still reveal information; this is not a formal anonymity guarantee.
+  Original CSV bytes are not persisted by the app. Multipart uploads may use temporary disk.
+- All analytical engines remain live. Only row-level score export and individual PCA
+  plots for unknown datasets are unavailable online; original Windows V8 is unchanged.
+- Only after approved cloud processing, consent, privacy/security review and load testing,
+  may the researcher opt into Pilot/Main study imports by setting ALLOW_RESEARCH_DATA=1.
+  Actual data can otherwise be analysed on Windows. Back up/delete cloud data per protocol.
+- Free Render may sleep, has limited CPU/RAM, quotas and no uptime guarantee. Neon has
+  independent quotas. Monitor both, do not add paid resources. No cost or uptime guarantee.
+- One synchronous worker, capped numerical threads, lazy report imports, periodic worker
+  recycling, original 2 MB / 10,000-row limits. Large data may be slower or exceed free RAM.
+- This is an academic prototype, not a fully security-audited multi-user production system.
+  No new research hypotheses or validity claims were introduced. Do not use synthetic
+  metrics as findings. See original README.txt and TEST_RESULTS_CLOUD.txt.

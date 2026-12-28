@@ -1,0 +1,18 @@
+CyberEmpath Cloud Edition — build verification
+==============================================
+Offline tests: 17 total, 15 passed, 2 skipped, 0 failures.
+Original V7/V8 regression tests: 12 passed; Flask route tests skipped.
+New cloud tests: configuration validation, privacy transformations and SQLite-backed
+persistent login throttle/storage passed. PostgreSQL is NOT validated by SQLite tests.
+Original scoring.py, statistics_engine.py, ml_engine.py, inference_engine.py,
+report_engine.py and provenance.py are unchanged byte-for-byte.
+Python compile, all Jinja template compilation, JavaScript syntax and YAML parsing passed.
+Test environment: Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, scikit-learn 1.8.0,
+Matplotlib 3.10.8, ReportLab 4.4.9, python-docx 1.2.0, pycountry 24.6.1.
+Regression suite peak process RSS: 249512 KiB (~244 MiB), wall time ~14s.
+This includes 140-response synthetic fixture runs and report generation, not Gunicorn,
+PostgreSQL driver or production container overhead; not a Render memory guarantee.
+Limitations: Flask, Gunicorn and psycopg not installed; pip installation unavailable.
+No live Neon DB, Render deployment, browser route checks or Google Form check performed.
+Optional test_neon.py is provided for actual PostgreSQL smoke testing with fresh credentials.
+Do not deploy real research data without approval, privacy/security review and acceptance tests.

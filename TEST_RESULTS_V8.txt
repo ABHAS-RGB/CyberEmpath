@@ -1,0 +1,2 @@
+CyberEmpath V8.0 — development QA (synthetic fixtures only)
+12 engine/storage/report tests passed; 2 Flask route tests skipped because Flask is unavailable in the development environment. Windows launcher and authenticated browser routes require local acceptance testing. No actual participant data used. See test_v7.py and test_v8.py. PDF and DOCX exported successfully for correlation and group tests; original V7 scoring, ML and report regression tests passed. Not a statistical validation or production security audit.

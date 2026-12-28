@@ -1,0 +1,4 @@
+-r requirements.txt
+gunicorn>=23,<27
+psycopg[binary]>=3.2.6,<4
+certifi>=2025.1.31

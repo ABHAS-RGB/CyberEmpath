@@ -1,0 +1,15 @@
+test_classification_and_privacy (test_v7.EngineTests.test_classification_and_privacy) ... ok
+test_input_validation (test_v7.EngineTests.test_input_validation) ... ok
+test_legacy_snapshot (test_v7.EngineTests.test_legacy_snapshot) ... ok
+test_pdf_and_word (test_v7.EngineTests.test_pdf_and_word) ... ok
+test_single_response_and_undefined_stats (test_v7.EngineTests.test_single_response_and_undefined_stats) ... ok
+test_storage_compatibility (test_v7.EngineTests.test_storage_compatibility) ... ok
+test_v6_scoring_and_ml (test_v7.EngineTests.test_v6_scoring_and_ml) ... ok
+test_routes (test_v7.RouteTests.test_routes) ... skipped 'Flask not installed; run launcher then repeat on Windows'
+
+----------------------------------------------------------------------
+Ran 8 tests in 8.073s
+
+OK (skipped=1)
+
+Environment: Linux, Python 3.13; numpy 2.3.5, scikit-learn 1.8.0, ReportLab 4.4.9, python-docx 1.2.0, matplotlib 3.10.8, pycountry 24.6.1. Flask 3.1.1 could not be installed (no package source available). Windows runtime and browser not exercised. All data used for QA are fictional/synthetic; pilot/main study branches are tested with synthetic test objects only. The fixture is unchanged from V6.

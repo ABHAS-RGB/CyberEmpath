@@ -1,0 +1,15 @@
+<section class="card statistics report-card" id="reports">
+  <div class="section-head"><div><p class="context">VERSION 8.0 / REPORT STUDIO</p><h2>Automated research reports</h2><p>Export an aggregate-only report of the full active dataset, including available V5 and V6 results and optional saved V8 analysis.</p></div><span class="badge">{{ data.dataset_type }}</span></div>
+  {% if known_synthetic(data.sha256) and data.dataset_type != 'Synthetic demo' %}<p class="notice error">Known synthetic fingerprint conflicts with saved classification. Reports will be labelled synthetic; reimport under the correct label.</p>
+  {% elif data.dataset_type == 'Synthetic demo' %}<p class="notice">Synthetic demo — testing only. Every report page is marked as not research evidence.</p>
+  {% elif data.dataset_type == 'Pilot' %}<p class="notice">Pilot — preliminary, not main-study evidence.</p>
+  {% else %}<p class="notice">Main study — researcher-declared, unreviewed. Review before academic use.</p>{% endif %}
+  {% if not data.get('statistics') or not data.get('ml') %}<p>Older snapshot: unavailable results will be marked as missing. Reimport the original CSV to obtain complete analyses.</p>{% endif %}
+  <div class="report-grid"><div><h3>Report contents</h3><p>Executive summary, demographics, scenario and domain heatmaps, descriptive statistics, reliability, correlations, rating distribution, machine learning and cluster profiles, dataset fingerprint, limitations and conclusions.</p></div><div><h3>Privacy and interpretation</h3><p>No raw rows, source filename, names, individual scores or PCA points. Non-synthetic small groups are suppressed; unknown nationality labels are combined. Reports use the saved full dataset rather than demographic filters. Review before sharing.</p></div></div>
+  <form method="post" action="{{ url_for('download_report',kind='pdf') }}" class="report-actions">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="digest" value="{{ data.sha256 }}"><input type="hidden" name="dataset_type" value="{{ data.dataset_type }}"><input type="hidden" name="snapshot" value="{{ active or 'demo' }}">
+    {% if inference %}<div><label><input type="checkbox" name="include_inference" value="yes" checked> Include latest saved V8 analysis ({{ inference.title }})</label><input type="hidden" name="inference_revision" value="{{ inference.revision }}"></div>{% endif %}
+    <button class="button primary" type="submit">Download PDF report</button>
+    <button class="button secondary" type="submit" formaction="{{ url_for('download_report',kind='docx') }}">Download editable Word report</button>
+  </form><p>Generation runs {{ "on the protected server" if cloud else "locally" }}. Dataset labels are declared by the researcher, except known synthetic fingerprints. No external AI service is used.</p>
+</section>

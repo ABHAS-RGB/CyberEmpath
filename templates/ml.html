@@ -1,0 +1,53 @@
+<section class="card statistics ml" id="ml">
+  <h2>Machine learning · Exploratory analysis</h2>
+  <p>Full active dataset · {{ data.count }} responses · {{ data.dataset_type }}. Demographic filters do not affect these models.</p>
+  <p class="notice">Unsupervised exploration only. Clusters and unusual-response flags do not diagnose empathy, determine victim credibility, identify fraud, or establish cultural differences. Synthetic data is for testing only.</p>
+  {% set m = data.get('ml') %}
+  {% if not m %}<p class="notice">This snapshot predates Version 6. Reimport the original CSV to calculate machine learning results.</p>
+  {% elif not m.available %}<p>{{ m.reason }}</p>
+  {% else %}
+  <div class="ml-metrics">
+    <div><span>Selected clusters</span><strong>{{ m.k }}</strong></div>
+    <div><span>Silhouette score</span><strong>{{ '%.3f'|format(m.silhouette) }}</strong></div>
+    <div><span>PCA variance (first two axes)</span><strong>{{ '%.1f'|format(m.explained|sum) }}%</strong></div>
+    <div><span>Unusual response flags</span><strong>{{ m.unusual if m.unusual is not none else 'Suppressed' }}</strong></div>
+  </div>
+  <p>Inputs: {{ m.feature_count }} nonconstant standardized domain means (of six); age, nationality and name are not model inputs. K-means uses a fixed random seed and 10 initializations per candidate. Candidate k values are 2–6 when feasible. Highest silhouette among candidates with at least five responses in every group is selected; ties favour fewer clusters. This does not prove natural groups exist.</p>
+  <h3>Model comparison · Elbow and silhouette</h3>
+  <div class="ml-compare">
+    <div class="table-scroll"><table><thead><tr><th>k</th><th>Within-cluster inertia</th><th>Silhouette</th><th>Selection</th></tr></thead><tbody>
+      {% for r in m.candidates %}<tr><td>{{ r.k }}</td><td>{{ '%.2f'|format(r.inertia) }}</td><td>{{ '%.3f'|format(r.silhouette) if r.silhouette is not none else 'N/A' }}</td><td>{{ 'Selected' if r.k == m.k else ('Eligible' if r.eligible else 'Not eligible') }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% set max_inertia = [m.candidates[0].inertia, 0.001]|max %}
+    <svg viewBox="0 0 340 180" role="img" aria-label="Elbow plot of within-cluster inertia" class="ml-elbow">
+      <path d="M40 16V146H324" fill="none" stroke="#92aba9"/>
+      <text x="44" y="11" font-size="10">Inertia</text>
+      <text x="170" y="176" text-anchor="middle" font-size="10">Number of clusters</text>
+      <polyline points="{% for r in m.candidates %}{{ 42+(r.k-2)*69 }},{{ 146-r.inertia/max_inertia*124 }} {% endfor %}" fill="none" stroke="#137d73" stroke-width="2"/>
+      {% for r in m.candidates %}<circle cx="{{ 42+(r.k-2)*69 }}" cy="{{ 146-r.inertia/max_inertia*124 }}" r="5" fill="{{ '#a64b00' if r.k==m.k else '#137d73' }}"><title>k={{ r.k }}; inertia={{ '%.2f'|format(r.inertia) }}</title></circle><text x="{{ 42+(r.k-2)*69 }}" y="160" text-anchor="middle" font-size="11">{{ r.k }}</text>{% endfor %}
+    </svg>
+  </div>
+  <p>Lower inertia is expected as k increases; the elbow is a visual heuristic. Silhouette ranges from −1 to 1; computed on {{ m.silhouette_n }} responses (fixed random sample if over 1,000).</p>
+  <h3>Cluster profiles · Mean ratings (1–7)</h3>
+  <div class="table-scroll"><table><thead><tr><th>Cluster</th><th>N</th>{% for label,_ in domains %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>
+    {% for g in m.groups %}<tr><th><span class="ml-dot" style="background:{{ g.color }}"></span>{{ g.label }}</th><td>{{ g.count }}</td>{% for v in g.means %}<td>{{ '%.2f'|format(v) }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table></div>
+  <p>Cluster labels are arbitrary, local to this dataset, and not personality categories. Group means are descriptive, not a ranking.</p>
+  <h3>PCA projection</h3>
+  {% if m.synthetic %}
+  <p>Each dot is a fictional response (up to 500 shown). Toggle clusters with the legend. PC1 explains {{ '%.1f'|format(m.explained[0]) }}%; PC2 explains {{ '%.1f'|format(m.explained[1]) }}%. A zero second axis indicates rank-one data.</p>
+  <div class="ml-legend">{% for g in m.groups %}<label><input type="checkbox" checked data-cluster-toggle="{{ loop.index }}"><span class="ml-dot" style="background:{{ g.color }}"></span>{{ g.label }}</label>{% endfor %}</div>
+  <svg class="ml-scatter" viewBox="0 0 600 320" role="img" aria-label="Synthetic participant PCA scatter plot">
+    <rect x="48" y="12" width="524" height="266" rx="4" fill="#f0f6f5" stroke="#cbd9d7"/>
+    <path d="M310 12V278M48 145H572" stroke="#9aafae" stroke-dasharray="4 4"/>
+    <text x="310" y="309" text-anchor="middle" font-size="12">PC1</text><text x="15" y="145" text-anchor="middle" transform="rotate(-90 15 145)" font-size="12">PC2</text>
+    {% for pt in m.plot %}<circle data-cluster-point="{{ pt.cluster }}" cx="{{ 310+pt.x/m.bounds[0]*262 }}" cy="{{ 145-pt.y/m.bounds[1]*133 }}" r="4" fill="{{ pt.color }}" fill-opacity=".78"><title>Cluster {{ pt.cluster }} · PC1 {{ '%.2f'|format(pt.x) }}, PC2 {{ '%.2f'|format(pt.y) }}</title></circle>{% endfor %}
+  </svg>
+  {% else %}<p>PC1 explains {{ '%.1f'|format(m.explained[0]) }}%; PC2 explains {{ '%.1f'|format(m.explained[1]) }}%. Individual projections are intentionally not stored or displayed for research datasets.</p>{% endif %}
+  <h3>Unusual response patterns</h3>
+  <p>Isolation Forest with automatic threshold flagged {{ m.unusual if m.unusual is not none else 'a suppressed number of' }} responses. Flags describe statistical rarity only. No responses are excluded and no participant identifiers or row flags are exported.</p>
+  <h3>Automated descriptive summary</h3>
+  <p>The selected partition has {{ m.k }} clusters and a silhouette of {{ '%.3f'|format(m.silhouette) }}. The first two principal axes retain {{ '%.1f'|format(m.explained|sum) }}% of standardized-feature variance. These are algorithmic summaries, not generative AI or validated psychological findings.</p>
+  <a class="button secondary" href="{{ url_for('download_ml') }}">Export machine learning summary (CSV)</a>
+  {% endif %}
+</section>
