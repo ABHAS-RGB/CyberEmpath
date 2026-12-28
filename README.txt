@@ -1,54 +1,444 @@
-CyberEmpath 8.0 — local researcher workspace
-Version 8.0: INFERENTIAL STATISTICS AND HYPOTHESIS TESTING (final planned academic prototype)
-1. Stop V7 with Ctrl+C. Back up the entire V7 folder. Extract CyberEmpath_8.zip to a NEW folder. Do not overwrite V7. If retaining password/history, copy the entire V7 private_data folder into CyberEmpath_8 while both apps are stopped, before first launch. The new inference table is added automatically; existing snapshots are unchanged. The database is not encrypted; keep private.
-2. Double-click run-windows.cmd. Python 3.12 recommended. The launcher installs missing packages, including SciPy, using pip. Internet may be needed for first run. Go to http://127.0.0.1:8501 and log in. If the launcher fails, open Command Prompt inside CyberEmpath_8 and run: python -m pip install -r requirements.txt followed by python app.py (use the same interpreter throughout).
-3. Import CyberEmpath_SYNTHETIC_140.csv as Synthetic demo, or open the already saved identical snapshot. Click Hypothesis testing · V8. Select Pearson correlation; choose the exact original CSV, tick the acknowledgement, and Run analysis. Expect 15 unique domain pairs, raw and Holm p-values, Pearson r and unadjusted 95% Fisher intervals. First pair PVS vs VC r approximately 0.7074. These are simulated test outputs only.
-4. Run Welch independent-samples t-test with outcome EC, factor Nationality, and American and Indian. Each group has 20 simulated responses. Select the same original CSV and run; expect group descriptives, Shapiro–Wilk and Levene diagnostics, t statistic, degrees of freedom, raw/Holm p, mean difference and 95% CI. Other tests: Student t, Mann–Whitney U, classical one-way ANOVA and Kruskal–Wallis, Spearman. ANOVA/Kruskal require three to six groups; pairwise contrasts are adjusted in a separate Holm family. Spearman uses asymptotic p-values; rank tests and ANOVA do not calculate CIs for their effects.
-5. Download statistical results CSV. From Research dashboard > Research reports · V8, leave Include latest saved V8 analysis checked and download PDF and Word. Review all sections, synthetic labels, numbers and hash. Uncheck to export the V7-style descriptive report without inference. Save any prior result files before running another analysis: only the latest successful result for each saved snapshot (or built-in demo) is stored. Clear saved analysis removes it; deleting the dataset deletes its associated result. The exact original CSV is required every run, SHA-256 checked; raw bytes and individual group linkage are not saved by V8.
-6. Negative tests: choose an unrelated or modified CSV and confirm the mismatch is rejected; select fewer than two groups for Welch and confirm rejection. Groups must have at least five responses; no arbitrary free-text labels are exported. Try importing the bundled synthetic CSV as Main study and expect rejection. Restart, log in, open dataset history and confirm saved inferential results remain. Also verify the existing descriptive, ML, integrity, PDF and Word features.
-7. Run automated tests in Command Prompt from the V8 folder: python -m unittest -v test_v7 test_v8 (or use .venv\Scripts\python.exe / py -3.12 as appropriate). Tests use temporary databases. Both Flask route tests should run and pass, not skip.
-Research scope: exploratory two-sided tests, fixed alpha .05; one domain outcome and selected independent groups per group run, all 15 pairs per correlation run. Holm adjustment applies within displayed families only, not across repeated runs. Nationality is not cultural orientation. No approved hypotheses were supplied, no confirmatory analysis plan, validity, or measurement invariance is established. Review with your supervisor before main study. Only age and nationality available for group tests, no paired/repeated-measures, regression or cultural orientation scale testing. The software is a local academic prototype, not production-ready. Original V7 response-level score exports and database remain sensitive, even without names. Do not upload private_data or real CSV to external services. Keep research backups securely and follow approved consent/retention procedures.
+# CyberEmpath
+### Understanding the Human Side of Cybercrime
 
+**CyberEmpath** is an academic research and analytical platform designed to explore how individuals perceive cybercrime victims, evaluate online offences, understand victim suffering, and recommend investigative responses.
 
---- LEGACY V7 REFERENCE (use V8 instructions above) ---
-CyberEmpath 7.0 — local researcher workspace
-Stop the previous server, extract into a new folder, and run run-windows.cmd.
-First launch prompts for a new password twice (typing is invisible). Minimum 12 characters.
-Open http://127.0.0.1:8501 and click Research workspace. Sign in with that password.
-Import the included CSV as Synthetic demo, then check Dataset history, logout and login again.
-The SQLite database is private_data/workspace.sqlite3, generated locally. It retains analysis snapshots including individual domain scores and aggregate demographics; no raw CSV, names, or emails are intentionally stored. Use neutral filenames. Scores may still be sensitive. SQLite is NOT encrypted. Protect the folder and backups; do not upload the database or use real participant data without approved safeguards. Deletion is logical, not guaranteed secure erasure. The original file hash refers to the uploaded bytes, not proof of authenticity.
-This is a single-user local prototype, not suitable for public hosting. HTTPS, production hosting, access controls, privacy and security review are still needed. The login rate limit is in memory; restarting clears it. Google Forms remains external. Synthetic data is for testing only.
+The project focuses on the relationship between cultural orientation, empathy, victim perception, and social judgement in hypothetical cybercrime situations.
 
-Version 5: full-dataset descriptive statistics, per-domain raw Cronbach alpha, Pearson correlations, heatmaps and CSV statistical export. Older snapshots require reimport for new statistics. Last active selection persists after login/restart. Optional migration: with both servers stopped, copy the entire private_data folder from V4 into V5 before first launch; this retains password and history. Keep private and do not upload. After migration open the desired saved dataset once, or reimport for statistics. Local testing only; database is not encrypted.
+**Research Title:**
 
-Version 6: K-means clustering, candidate inertia and silhouette, PCA, Isolation Forest aggregate flags, deterministic summary and aggregate ML CSV export. Fixed statistical Items column template. Uses six CVPEJQ domain means only, standardizes nonconstant features, no demographics in models. At least 20 complete responses and groups of at least five required; exploratory only. Individual PCA coordinates are stored/displayed only for synthetic-labelled datasets. No participant anomaly flags are stored. Old snapshots need original CSV reimport to gain ML results. The Windows launcher installs missing dependencies using pip (internet needed on first run); Python 3.12 recommended. No external AI service or API key. For migration stop both servers and copy V5 private_data into V6 before launching; keep this folder private. Store the project under LOCALAPPDATA if Windows Controlled Folder Access blocks it; do not disable security. Continue local synthetic-only testing. The app is not production-ready and the database is unencrypted. Nationality is not a cultural orientation measure. No diagnostic or investigative recommendations are supported.
+*Cultural Orientation, Empathy, and Cybercrime Victim Perception: A Cross-Cultural Study of Social Judgement and Investigative Response.*
 
-Version 7.0: AUTOMATED RESEARCH REPORT GENERATION
-=================================================
-Windows upgrade (do NOT overwrite V6):
-1. Stop V6 using Ctrl+C in its command window. Close both server windows before migration.
-2. Extract CyberEmpath_7.zip into a new folder. Keep your V6 folder and backup intact.
-3. Optional: copy (not move) the entire private_data folder from V6 into CyberEmpath_7, next to app.py. This preserves the existing password, saved dataset history and last active dataset. If the folder does not exist, skip this step. The archive contains no database or passwords. Never send private_data to anyone.
-4. Double-click run-windows.cmd. Python 3.12 is recommended. If dependencies are missing, the launcher installs them from requirements.txt (internet required). If the launcher cannot find Python, install Python 3.12, select Add Python to PATH, and retry. A fresh workspace asks you to create a password (12+ characters); a migrated workspace uses the existing password.
-5. Open http://127.0.0.1:8501 in your browser. Select Research workspace and sign in. Under Import dataset choose Synthetic demo and upload CyberEmpath_SYNTHETIC_140.csv. Expect 140 responses, 6 scenarios, 42 items. Do not upload this file as Pilot or Main study.
-6. Click Research reports · V7 in the left navigation. Click Download PDF report, then Download editable Word report. Open the files in a PDF viewer and Microsoft Word. Check that every page shows SYNTHETIC DEMO - NOT RESEARCH EVIDENCE, that the response count is 140, and that the report hash matches the dashboard. Word tables and paragraphs are editable; charts are embedded static images.
-7. Open Statistical analysis and Machine learning. Compare the reports' tables against the full-dataset dashboard values (rounding may differ). Change demographic filters; the reports should still represent the full dataset. Test Dataset integrity by verifying the original CSV. Test the two existing CSV exports and response scores export, logout, restart and sign in again.
-8. Test history: open another saved dataset or Load synthetic demo (24 rows), generate a new report and check the label/count/hash. Reopen the 140-row dataset. If older snapshots lack statistics or ML, reports explain missing sections; reimport original CSV to compute them. Do not delete any research dataset just to test the app.
-9. Optional guard test: copy the supplied synthetic CSV to renamed.csv, leave contents unchanged, choose Main study and try importing. Expect rejection. Exact known synthetic hashes are blocked even if the file is renamed. Arbitrary modified or other synthetic files cannot be automatically recognized; the label is otherwise researcher-declared.
-10. Run automated checks: open Command Prompt in the CyberEmpath_7 folder and run:
-    python -m unittest -v test_v7
-    If you used the launcher with a different interpreter, use that interpreter, e.g. .venv\Scripts\python.exe -m unittest -v test_v7 or py -3.12 -m unittest -v test_v7. The suite uses temporary databases and synthetic fixtures, not your research database. Confirm the RouteTests test runs rather than skips. Keep a copy of any errors for troubleshooting.
+---
 
-If the launcher closes or dependencies fail, open Command Prompt in this folder:
-    py -3.12 -m venv .venv
-    .venv\Scripts\python.exe -m pip install -r requirements.txt
-    .venv\Scripts\python.exe app.py
-If port 8501 is busy, stop V6 or any other CyberEmpath server. Keep local address 127.0.0.1; do not expose on the internet. Stop the server with Ctrl+C before backing up or copying its database.
+## Project Overview
 
-Report policy:
-- Reports use the saved active snapshot. No raw rows, filenames, individual domain scores or individual PCA coordinates are exported in the new PDF/DOCX reports. Nationality free text is restricted to an allowlist; unrecognized values are combined. Demographics derive from visible age/nationality cells; percentages use total N. Non-synthetic N < 5: withhold analytical sections. Existing V6 response-score CSV export is unchanged and remains sensitive. The database is NOT encrypted. Do not distribute it, or claim that reports are fully anonymized.
-- Every report page has dataset classification. Synthetic = testing only; Pilot = preliminary; Main study = researcher-declared, descriptive and unreviewed. No external AI API; summary is rule-based on actual stored results. No inferential tests or validated instrument claims. No individual investigative/clinical judgments.
-- SHA-256 is the original uploaded byte fingerprint, not proof of consent or genuine data. Use the existing verification tool for an independent comparison. Reports contain stored results, not a fresh reanalysis. Existing V6 storage and scoring engines are retained; no database migration schema changes required. For real research use, obtain ethics approval, an analysis plan, privacy/security review and appropriate safeguards. Do not share report hashes with the public without considering linkage risks.
-- No report copies are written to the server filesystem; downloads are generated in memory. Browser downloads remain on your computer. Keep private data and reports in approved secure storage.
+Cybercrime is not only a technological problem. It also involves human emotions, social judgement, victim credibility, and perceptions of responsibility.
 
-QA status at packaging: seven engine/storage tests passed; Flask route suite was skipped in the build environment because Flask was unavailable and package installation was blocked. PDF and DOCX fixture exports were rendered for layout review. Windows browser/launcher and actual migration of your own database have not been tested here. The route suite and the above manual checks are release acceptance steps on your machine. See TEST_RESULTS.txt.
+CyberEmpath provides a structured research environment for studying these dimensions through six hypothetical cybercrime scenarios and a 42-item questionnaire.
+
+The application transforms questionnaire responses into descriptive statistics, exploratory machine-learning outputs, statistical analyses, and downloadable research reports.
+
+The project has evolved through eight numbered development versions, followed by a separate Cloud Edition.
+
+## Research Framework
+
+### 1. Cybercrime Scenarios
+
+The questionnaire covers six scenarios:
+
+1. Cyberstalking
+2. Online Harassment
+3. Cyberbullying
+4. Online Financial Fraud
+5. Identity Theft
+6. Non-Consensual Sharing of Private Information
+
+Each scenario contains seven assessment statements.
+
+### 2. Research Domains
+
+The 42 questionnaire items are organized into six research domains.
+
+| Abbreviation | Research Domain |
+|---|---|
+| PVS | Perceived Victim Suffering |
+| VC | Victim Credibility |
+| PS | Perceived Seriousness |
+| OR | Offender Responsibility |
+| IR | Recommended Investigative Response |
+| EC | Empathic Concern |
+
+Responses use a seven-point Likert scale ranging from Strongly Disagree (1) to Strongly Agree (7).
+
+---
+
+## Major Features
+
+### 1. Questionnaire Data Processing
+
+- Import structured CSV datasets.
+- Support for the Q01–Q42 questionnaire template.
+- Support for the expected Google Forms CSV export.
+- Automatic validation of questionnaire responses.
+- Detection of incomplete and invalid responses.
+- Dataset classification as Synthetic Demo, Pilot, or Main Study.
+- SHA-256 fingerprint generation for dataset integrity.
+
+### 2. Research Dashboard
+
+The dashboard provides an overview of the active research dataset.
+
+Features include:
+
+- Total response count.
+- Domain-wise score analysis.
+- Scenario-wise comparisons.
+- Demographic analysis.
+- Interactive visualizations.
+- Dataset history.
+- Dataset selection and deletion.
+
+### 3. Statistical Analysis
+
+The statistical engine provides:
+
+- Mean and median calculations.
+- Standard deviation.
+- Cronbach's alpha reliability estimates.
+- Pearson correlation analysis.
+- Correlation matrices and heatmaps.
+- Response distribution analysis.
+- Statistical CSV exports.
+
+### 4. Machine Learning
+
+CyberEmpath includes an exploratory unsupervised machine-learning module.
+
+**K-Means Clustering**
+- Groups similar response profiles.
+- Evaluates candidate cluster counts.
+- Uses standardized domain scores.
+
+**Elbow Method**
+- Displays within-cluster inertia.
+- Helps examine candidate cluster counts.
+
+**Silhouette Analysis**
+- Evaluates the separation of eligible clusters.
+- Supports exploratory model selection.
+
+**Principal Component Analysis (PCA)**
+- Reduces the six-dimensional domain-score representation.
+- Displays explained variance.
+- Supports visualization of synthetic response profiles.
+
+**Isolation Forest**
+- Identifies statistically unusual response profiles.
+- Provides an exploratory anomaly summary.
+
+These algorithms are exploratory research tools, not validated personality classifications or fraud-detection systems.
+
+### 5. Inferential Statistics and Hypothesis Testing – V8
+
+The eighth version introduces an inferential statistics module.
+
+Supported methods include:
+
+- Pearson Correlation
+- Spearman Correlation
+- Welch Independent-Samples t-Test
+- Student Independent-Samples t-Test
+- Mann–Whitney U Test
+- One-Way ANOVA
+- Kruskal–Wallis Test
+
+Additional functionality:
+
+- Null hypothesis specification.
+- Test statistics and p-values.
+- Holm multiple-comparison adjustment.
+- Group descriptive statistics.
+- Normality and variance diagnostics.
+- Confidence intervals where supported.
+- Pairwise post-hoc comparisons.
+- Statistical result CSV exports.
+
+All inferential outputs are exploratory. The software does not automatically validate research hypotheses or establish causality.
+
+### 6. Automated Research Reports – V7 and V8
+
+Generate professional research reports in:
+
+- PDF format.
+- Editable Microsoft Word (DOCX) format.
+
+Reports can include:
+
+- Executive summary.
+- Dataset information.
+- Demographic analysis.
+- Descriptive statistics.
+- Reliability analysis.
+- Correlation analysis.
+- Machine-learning results.
+- Cluster profiles.
+- Dataset integrity information.
+- Inferential statistics and hypothesis-testing results when available.
+- Research limitations and conclusions.
+
+### 7. Dataset Integrity
+
+CyberEmpath uses SHA-256 hashing to generate a fingerprint of the original uploaded CSV.
+
+Researchers can compare the original file against its stored fingerprint to identify changes in the file.
+
+This is an integrity check, not proof of data authenticity.
+
+### 8. Authentication and Data Management
+
+- Researcher authentication.
+- Local SQLite persistence.
+- PostgreSQL support in Cloud Edition.
+- Dataset history management.
+- Session management.
+- Protected research workspace.
+
+---
+
+## Development Journey: V1–V8 and Cloud Edition
+
+CyberEmpath was developed incrementally, with every version introducing additional research and technical capabilities.
+
+| Version | Major Development |
+|---|---|
+| V1 | Initial questionnaire processing and scoring foundation |
+| V2 | Demographic information and analysis |
+| V3 | Public-facing website and participant entry portal |
+| V4 | Researcher authentication, database storage and history |
+| V5 | Descriptive statistics, reliability and correlation analysis |
+| V6 | Machine learning, K-Means, PCA and Isolation Forest |
+| V7 | Automated PDF and Word research report generation |
+| V8 | Inferential statistics and hypothesis testing |
+| Cloud Edition | Hosted application architecture, PostgreSQL integration and cloud privacy controls |
+
+All eight numbered historical versions are preserved in the `versions/` directory.
+
+The Cloud Edition is maintained separately at the repository root.
+
+---
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Programming Language | Python |
+| Backend Framework | Flask |
+| Frontend | HTML5, CSS3, JavaScript |
+| Data Processing | NumPy |
+| Machine Learning | Scikit-learn |
+| Statistical Analysis | SciPy |
+| Data Visualization | Matplotlib |
+| PDF Generation | ReportLab |
+| Word Reports | python-docx |
+| Local Database | SQLite |
+| Cloud Database | PostgreSQL |
+| Application Server | Gunicorn |
+| Cloud Configuration | Render |
+| Database Hosting | Neon PostgreSQL |
+
+The machine-learning and statistical calculations use local Python libraries. The application does not require an external AI API.
+
+---
+
+## Repository Structure
+
+```text
+CyberEmpath/
+│
+├── app.py
+├── scoring.py
+├── statistics_engine.py
+├── ml_engine.py
+├── inference_engine.py
+├── report_engine.py
+├── storage.py
+│
+├── cloud_config.py
+├── cloud_privacy.py
+├── provenance.py
+│
+├── static/
+├── templates/
+│
+├── versions/
+│   ├── CyberEmpath_1/
+│   ├── CyberEmpath_2/
+│   ├── CyberEmpath_3/
+│   ├── CyberEmpath_4/
+│   ├── CyberEmpath_5/
+│   ├── CyberEmpath_6/
+│   ├── CyberEmpath_7/
+│   ├── CyberEmpath_8/
+│   └── README.md
+│
+├── CyberEmpath_SYNTHETIC_140.csv
+├── requirements.txt
+├── requirements-cloud.txt
+├── render.yaml
+├── gunicorn.conf.py
+├── run-windows.cmd
+│
+├── test_v7.py
+├── test_v8.py
+├── test_cloud.py
+├── test_neon.py
+│
+├── TEST_RESULTS.txt
+├── TEST_RESULTS_V8.txt
+├── TEST_RESULTS_CLOUD.txt
+├── DEPLOY_RENDER.txt
+│
+└── README.md
+```
+
+---
+
+## Installation and Local Execution
+
+### Prerequisites
+
+- Windows, Linux or macOS.
+- Python 3.12 or compatible supported version.
+- Internet connection for initial dependency installation.
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/ABHAS-RGB/CyberEmpath.git
+cd CyberEmpath
+```
+
+### Step 2: Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### Step 3: Install Dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### Step 4: Run the Application
+
+```bash
+python app.py
+```
+
+Alternatively, Windows users can execute:
+
+```text
+run-windows.cmd
+```
+
+### Step 5: Open the Application
+
+Visit:
+
+http://127.0.0.1:8501
+
+On the first local launch, create a researcher password when prompted.
+
+---
+
+## Cloud Edition
+
+The repository also contains a cloud-ready Flask application configuration.
+
+Cloud components include:
+
+- Flask application.
+- Gunicorn application server.
+- PostgreSQL database connectivity.
+- Render deployment configuration.
+- Environment-based secret management.
+- Cloud privacy filtering.
+- Researcher authentication.
+- HTTPS-aware session configuration.
+
+Cloud installation uses:
+
+```bash
+pip install -r requirements-cloud.txt
+```
+
+Start command:
+
+```bash
+gunicorn -c gunicorn.conf.py app:app
+```
+
+Required environment variables:
+
+```text
+CYBEREMPATH_CLOUD=1
+ALLOW_RESEARCH_DATA=0
+DATABASE_URL
+SECRET_KEY
+RESEARCHER_PASSWORD
+```
+
+The default cloud configuration restricts uploads to synthetic testing data. Real research data should not be enabled without appropriate institutional approval and privacy safeguards.
+
+**Deployment note:** The existing Render deployment is maintained through a separate deployment repository. Uploading changes to this archival repository does not automatically change the live deployment.
+
+---
+
+## Testing and Quality Assurance
+
+The project includes automated tests for:
+
+- Data validation.
+- Questionnaire scoring.
+- Statistical calculations.
+- Machine-learning functionality.
+- Dataset storage.
+- PDF and Word report generation.
+- Cloud configuration.
+- Privacy transformations.
+- Login throttling.
+
+The committed Cloud QA record reports:
+
+- 17 total tests.
+- 15 passed.
+- 2 skipped.
+- 0 failures.
+
+Important limitation: these are offline test results. Live PostgreSQL, Render deployment and browser acceptance testing were not validated by that test run.
+
+---
+
+## Research Limitations and Responsible Use
+
+CyberEmpath is an academic research prototype.
+
+- Synthetic datasets are intended for software testing, not empirical conclusions.
+- The questionnaire's validity and measurement invariance have not been established by the application.
+- Nationality should not be treated as a direct measure of cultural orientation.
+- Machine-learning clusters and anomaly flags are exploratory.
+- Statistical significance does not establish causation.
+- The application is not a clinical diagnostic, offender-profiling or automated law-enforcement decision system.
+
+Actual participant data must be handled according to institutional ethics approval, informed consent, privacy requirements and approved retention procedures.
+
+Do not upload private databases, credentials, real participant CSV files or sensitive research exports to this public repository.
+
+---
+
+## Academic Context
+
+Developed as an academic project at **K.R. Mangalam University**.
+
+The project demonstrates the application of software development, data analytics, machine learning, statistical methods and research-report automation to a cybercrime-related behavioural research problem.
+
+---
+
+## Repository
+
+**GitHub:**  
+https://github.com/ABHAS-RGB/CyberEmpath
+
+The repository preserves the historical development of CyberEmpath and its separate Cloud Edition for future reference and continued development.
+
+---
+
+*CyberEmpath — Exploring the human side of cybercrime.*
